@@ -1,0 +1,110 @@
+:host {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+  padding: calc(12px + env(safe-area-inset-top)) var(--gutter) 0;
+  box-sizing: border-box;
+  gap: 16px;
+}
+
+// Colorful, slowly drifting blobs behind everything: this is what the glass refracts.
+.backdrop {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden;
+  background: var(--bg);
+  // Soft radial gradients rather than filter: blur(), which re-rasters badly under scrollers.
+  i {
+    position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%;
+    opacity: var(--blob-opacity);
+    background: radial-gradient(closest-side, var(--blob), transparent);
+    animation: drift 28s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  i:nth-child(1) { --blob: var(--c-p1); top: -40vmax; left: -30vmax; }
+  i:nth-child(2) { --blob: var(--c-both); top: 0; left: 15vw; width: 70vmax; height: 70vmax; animation-delay: -9s; }
+  i:nth-child(3) { --blob: var(--c-p2); bottom: -45vmax; right: -30vmax; animation-delay: -18s; }
+}
+@keyframes drift {
+  to { transform: translate(6vw, -4vh) scale(1.1); }
+}
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 8px 8px 16px;
+  border-radius: 999px;
+  z-index: 10;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px; position: relative;
+  font-size: 22px; font-weight: 800; letter-spacing: -0.6px; color: var(--text); text-decoration: none;
+}
+.mark {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: conic-gradient(from 210deg, var(--c-p1), var(--c-both), var(--c-p2), var(--c-p1));
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7), 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.couple {
+  display: flex; align-items: center; position: relative;
+  border: 0; background: var(--fill); color: var(--text); cursor: pointer; font: inherit;
+  padding: 4px 14px 4px 4px; border-radius: 999px;
+  transition: background 0.2s;
+  &:hover { background: var(--fill-strong); }
+  .names { margin-left: 10px; font-size: 14px; font-weight: 600; }
+}
+.av {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  color: white; font-size: 13px; font-weight: 700;
+  border: 2px solid var(--card-bg);
+  &.p1 { background: var(--c-p1); }
+  &.p2 { background: var(--c-p2); margin-left: -8px; }
+}
+
+main {
+  min-height: 0;
+  min-width: 0;
+  // leave room for the floating tab bar
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+.tabbar {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; gap: 4px; padding: 6px;
+  border-radius: 999px; z-index: 20;
+  a {
+    position: relative;
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: 999px;
+    color: var(--text-2); text-decoration: none; font-weight: 600; font-size: 15px;
+    transition: background 0.3s var(--ease-spring), color 0.2s;
+    svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+    &:hover { color: var(--text); }
+    &.active { color: var(--c-both); background: var(--fill-strong); }
+  }
+}
+.fab {
+  position: fixed; right: var(--gutter); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 20;
+  width: 58px; height: 58px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center;
+  background: color-mix(in oklab, var(--c-both) 82%, transparent) !important;
+  transition: transform 0.25s var(--ease-spring);
+  &:hover { transform: scale(1.06); }
+  &:active { transform: scale(0.94); }
+  svg { width: 26px; height: 26px; stroke: white; stroke-width: 2.6; stroke-linecap: round; position: relative; }
+}
+
+@media (max-width: 640px) {
+  .couple .names { display: none; }
+  .couple { padding-right: 4px; }
+  .tabbar { left: var(--gutter); transform: none; }
+  .tabbar a { padding: 10px 14px; }
+}
+
+@media (max-width: 1023px) {
+  // Phones/tablets: let the page scroll vertically; columns grow with content.
+  :host { height: auto; min-height: 100dvh; grid-template-rows: auto auto; }
+  .topbar { position: sticky; top: calc(12px + env(safe-area-inset-top)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop i { animation: none; }
+}

@@ -1,0 +1,145 @@
+/*
+ * pogs v2 — "liquid glass" design tokens.
+ * Translucent, blurred, saturated surfaces with a bright specular rim over a
+ * colorful backdrop. Light and dark follow the system setting.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  // Partner colors: left / shared / right
+  --c-p1: #0a84ff;
+  --c-both: #9b5cf6;
+  --c-p2: #ff4f7b;
+  --danger: #ff3b30;
+
+  --bg: #f3eefc;
+  --blob-opacity: 0.6;
+  --text: #1c1b22;
+  --text-2: rgb(60 60 67 / 0.72);
+  --text-3: rgb(60 60 67 / 0.42);
+  --fill: rgb(120 120 128 / 0.12);
+  --fill-strong: rgb(255 255 255 / 0.65);
+
+  --glass-bg: rgb(255 255 255 / 0.42);
+  --glass-strong: rgb(255 255 255 / 0.72);
+  --glass-edge: rgb(255 255 255 / 0.6);
+  --glass-rim: rgb(255 255 255 / 0.9);
+  --glass-shadow: 0 10px 40px rgb(40 20 80 / 0.12), 0 1px 3px rgb(40 20 80 / 0.06);
+  --card-bg: rgb(255 255 255 / 0.7);
+  --card-bg-hover: rgb(255 255 255 / 0.88);
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 14px rgb(40 20 80 / 0.06);
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --radius-xl: 34px;
+  --gutter: clamp(12px, 3vw, 28px);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  @media (prefers-color-scheme: dark) {
+    --c-p1: #2f95ff;
+    --c-both: #a874ff;
+    --c-p2: #ff5c86;
+    --bg: #0d0b14;
+    --blob-opacity: 0.5;
+    --text: #f5f5f7;
+    --text-2: rgb(235 235 245 / 0.65);
+    --text-3: rgb(235 235 245 / 0.35);
+    --fill: rgb(255 255 255 / 0.08);
+    --fill-strong: rgb(255 255 255 / 0.16);
+    --glass-bg: rgb(30 28 40 / 0.45);
+    --glass-strong: rgb(36 34 48 / 0.78);
+    --glass-edge: rgb(255 255 255 / 0.1);
+    --glass-rim: rgb(255 255 255 / 0.28);
+    --glass-shadow: 0 10px 40px rgb(0 0 0 / 0.45);
+    --card-bg: rgb(255 255 255 / 0.07);
+    --card-bg-hover: rgb(255 255 255 / 0.12);
+    --card-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto,
+    'Helvetica Neue', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The glass material. Children that should sit above the sheen need position: relative. */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    var(--glass-shadow);
+
+  // Specular sheen: a soft diagonal highlight like light catching curved glass.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    background: linear-gradient(
+      135deg,
+      rgb(255 255 255 / 0.35) 0%,
+      rgb(255 255 255 / 0.06) 35%,
+      transparent 60%,
+      rgb(255 255 255 / 0.08) 100%
+    );
+    mix-blend-mode: overlay;
+  }
+}
+
+/* Shared buttons */
+.primary, .ghost {
+  font: inherit; font-size: 15px; font-weight: 600;
+  border-radius: 999px; padding: 10px 18px; cursor: pointer; border: 0;
+  transition: transform 0.2s var(--ease-spring), opacity 0.2s, background 0.2s;
+  &:active:not(:disabled) { transform: scale(0.95); }
+  &:disabled { opacity: 0.4; cursor: default; }
+}
+.primary {
+  color: white;
+  background: var(--accent, var(--c-both));
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.45), 0 4px 14px color-mix(in oklab, var(--accent, var(--c-both)) 40%, transparent);
+}
+.ghost {
+  color: var(--text); background: var(--fill);
+  &:hover { background: var(--fill-strong); }
+  &.danger { color: var(--danger); }
+}
+
+:focus-visible { outline: 2px solid var(--c-both); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Router view transitions: quick cross-fade between Board and Calendar. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+
+@media (max-width: 1023px) {
+  /* On smaller screens the page scrolls; columns get a comfortable minimum height. */
+  pog-lanes { flex: none !important; }
+  pog-column { min-height: 55vh; }
+  pog-column .list { overflow: visible !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

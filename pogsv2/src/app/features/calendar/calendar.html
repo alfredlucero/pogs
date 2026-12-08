@@ -1,0 +1,67 @@
+<div class="layout">
+  <section class="cal glass" aria-label="Calendar">
+    <header class="cal-head">
+      <h1>{{ monthLabel() }}</h1>
+      <div class="nav">
+        <button type="button" class="icon" aria-label="Previous month" (click)="page(-1)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+        <button type="button" class="today-btn" (click)="select(today)">Today</button>
+        <button type="button" class="icon" aria-label="Next month" (click)="page(1)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="weekdays" aria-hidden="true">
+      @for (w of weekdays; track $index) {
+        <span>{{ w }}</span>
+      }
+    </div>
+
+    <div class="grid" role="grid" aria-label="Days" (keydown)="onGridKey($event)">
+      @for (d of grid(); track d.key) {
+        @let c = counts().get(d.key);
+        <button
+          type="button"
+          role="gridcell"
+          class="day"
+          [class.out]="!d.inMonth"
+          [class.today]="d.key === today"
+          [class.selected]="d.key === selected()"
+          [attr.aria-selected]="d.key === selected()"
+          [attr.tabindex]="d.key === selected() ? 0 : -1"
+          [attr.aria-label]="(d.key | friendlyDate) + (c ? ', has pogs' : '')"
+          (click)="select(d.key)"
+        >
+          <span class="num">{{ d.day }}</span>
+          <span class="dots" aria-hidden="true">
+            @if (c) {
+              @for (o of owners; track o) {
+                @if (c[o]) {
+                  <i [style.background]="'var(--c-' + o + ')'"></i>
+                }
+              }
+            }
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="day-view" aria-live="polite">
+    <div class="toolbar">
+      <div>
+        <h1>{{ selected() | friendlyDate }}</h1>
+        <p class="sub">{{ longLabel() }} · {{ dayItems().length }} {{ dayItems().length === 1 ? 'pog' : 'pogs' }}</p>
+      </div>
+      <div class="controls">
+        <div class="segmented glass">
+          <button type="button" aria-label="Previous day" (click)="step(-1)">‹</button>
+          <button type="button" aria-label="Next day" (click)="step(1)">›</button>
+        </div>
+      </div>
+    </div>
+    <pog-lanes class="lanes" [items]="dayItems()" [defaultDate]="selected()" [showDates]="false" />
+  </section>
+</div>
